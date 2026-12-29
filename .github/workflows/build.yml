@@ -1,0 +1,20 @@
+name: build-iso
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check build.sh
+        run: |
+          ls -la
+          test -f build.sh || { echo "::error::Нет файла build.sh в корне репозитория"; exit 1; }
+          sed -i 's/\r$//' build.sh
+      - name: Build ISO
+        run: sudo OUT="$PWD/plumeOS-0.2.iso" bash build.sh
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v0.2-${{ github.run_number }}" plumeOS-0.2.iso --title "plumeOS 0.2 (${{ github.run_number }})" --notes "Test build"
